@@ -680,6 +680,31 @@
       .sea{ border-right:none; border-bottom:1px solid rgba(255,255,255,0.10); }
       .harbor-plane{ right: 8%; bottom: 26%; width: min(360px, 70vw); }
     }
+/* ===== iPhone Step3 fix: keep the buzzers visible ===== */
+.half{ padding-bottom: 92px; position:relative; } /* + relative */
+
+.model-area{ z-index: 1; }
+
+.buzzer-wrap{
+  position:absolute;
+  left:0; right:0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 50;
+  padding: 0 14px;
+}
+
+.buzzer{
+  width: min(360px, 92%);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scene3.on{ height: 100dvh; }
+
+@media (max-height: 740px){
+  .model-area{ min-height: 46vh; }
+}
+
   </style>
 </head>
 
