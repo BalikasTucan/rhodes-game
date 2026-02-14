@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rhodes Ultra Cinematic (Fixed)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --pink:#ff5fbf;
+      --text:rgba(255,255,255,0.92);
+      --glass:rgba(10,12,16,0.55);
+      --border:rgba(255,255,255,0.16);
+      --shadow:0 24px 90px rgba(0,0,0,0.45);
+      --radius:24px;
+      --red:#e0182d;
+      --red2:#ff3b4f;
+      --ink:#0a0b10;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; margin:0; }
+    body{
+      font-family:"Fredoka", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:#070a10;
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    /* ===== Global transitions ===== */
+    .fade{ position:fixed; inset:0; z-index:9999; background:#000; opacity:0; pointer-events:none; transition: opacity 240ms ease; }
+    .fade.on{ opacity:1; }
+
+    .toast{
+      position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
+      z-index:9998;
+      background:rgba(0,0,0,0.55);
+      border:1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:13px;
+      color:rgba(255,255,255,0.82);
+      opacity:0;
+      transition: opacity 250ms ease, transform 250ms ease;
+      pointer-events:none;
+      text-align:center;
+      max-width:min(92vw, 520px);
+    }
+    .toast.on{ opacity:1; transform:translateX(-50%) translateY(-4px); }
+
+    /* ===== Step 1-2 beach bg ===== */
+    .bg{
+      position:fixed; inset:0; z-index:0;
+      background:
+        radial-gradient(1200px 700px at 30% 10%, rgba(255,170,120,0.22), transparent 60%),
+        radial-gradient(900px 600px at 75% 30%, rgba(255,100,180,0.18), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 78%, rgba(0,0,0,0.70) 100%),
+        url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000");
+      background-size:cover;
+      background-position:center;
+      filter:saturate(1.05) contrast(1.02);
+      transform: scale(1.02);
+      transition: opacity 280ms ease;
+    }
+
+    .grain{
+      position:fixed; inset:-30%;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      opacity:.11;
+      mix-blend-mode: overlay;
+      z-index:1;
+      pointer-events:none;
+      animation: grainMove 7s linear infinite;
+    }
+    @keyframes grainMove{ 0%{transform:translate(0,0)} 100%{transform:translate(2%,1%)} }
+
+    .float-layer{
+      position:fixed; inset:0; z-index:2;
+      pointer-events:none;
+      overflow:hidden;
+      mix-blend-mode: screen;
+      opacity:1;
+      transition: opacity 220ms ease;
+    }
+    .float{
+      position:absolute;
+      left:-25%;
+      top: var(--y);
+      font-family:"Bangers", cursive;
+      font-size: var(--sz);
+      letter-spacing: 2px;
+      color: rgba(255,95,191,0.22);
+      text-shadow: 0 12px 35px rgba(0,0,0,0.28);
+      transform: rotate(var(--rot));
+      animation: driftRight var(--dur) linear infinite;
+      user-select:none;
+      white-space:nowrap;
+      opacity: var(--op);
+    }
+    @keyframes driftRight{ from{ transform: translateX(0) rotate(var(--rot)); } to{ transform: translateX(170vw) rotate(var(--rot)); } }
+
+    /* ===== Card UI ===== */
+    .wrap{
+      position:fixed; inset:0; z-index:5;
+      display:grid; place-items:center; padding:18px;
+      transition: opacity 220ms ease;
+    }
+    .wrap.hidden{ opacity:0; pointer-events:none; }
+
+    .card{
+      width:min(640px, 92vw);
+      background:var(--glass);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(12px);
+      padding:28px 22px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.12), transparent 55%),
+                  radial-gradient(circle at 70% 65%, rgba(255,95,191,0.10), transparent 58%);
+      opacity: .7;
+      pointer-events:none;
+      animation: sheen 6s ease-in-out infinite alternate;
+    }
+    @keyframes sheen{ from{ transform: translate(-1%, -1%) scale(1.02); } to{ transform: translate(1%, 1%) scale(1.05); } }
+
+    .title{
+      font-family:"Bangers", cursive;
+      color:var(--pink);
+      font-size:clamp(34px, 5vw, 56px);
+      margin:0 0 8px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 18px 50px rgba(0,0,0,0.35);
+    }
+    .subtitle{ margin:0 0 16px; font-size:15px; color:rgba(255,220,240,0.88); }
+
+    .row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:none; cursor:pointer; user-select:none;
+      font-weight:800;
+      border-radius:999px;
+      padding:12px 18px;
+      min-width:120px;
+      background:rgba(255,255,255,0.12);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,0.22);
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, filter .12s ease;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.18);
+    }
+    .btn:hover{ transform: translateY(-1px); background:rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.30); }
+    .btn:active{ transform: translateY(1px); filter: brightness(0.98); }
+    .btn-yes{ background: rgba(255,95,191,0.16); border-color: rgba(255,95,191,0.45); }
+    .btn-yes:hover{ background: rgba(255,95,191,0.22); border-color: rgba(255,95,191,0.65); }
+
+    .hint{ margin-top:14px; font-size:13px; color:rgba(255,255,255,0.62); }
+    .kbd{ border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.10); border-radius:8px; padding:2px 7px; font-weight:900; }
+
+    /* ===== WASTED ===== */
+    .wasted{ position:fixed; inset:0; z-index:9000; background: rgba(0,0,0,0.92); display:none; place-items:center; }
+    .wasted.on{ display:grid; }
+    .wasted .stamp{
+      font-family:"Bangers";
+      font-size: clamp(70px, 12vw, 160px);
+      letter-spacing: 6px;
+      color: rgba(255,70,90,0.95);
+      text-shadow: 0 3px 0 rgba(0,0,0,0.6), 0 24px 70px rgba(0,0,0,0.6);
+      animation: stampIn 260ms ease-out forwards;
+    }
+    @keyframes stampIn{ 0%{ transform: translateY(-22px) scale(.88); opacity:0; } 100%{ transform: translateY(-6px) scale(1); opacity:1; } }
+    .wasted .sub{ position:absolute; bottom:56px; width:100%; text-align:center; color:rgba(255,255,255,0.70); font-size:14px; padding:0 14px; }
+
+    /* ===== Step 3 split ===== */
+    .scene3{ position:fixed; inset:0; z-index:20; display:none; opacity:0; transition: opacity 280ms ease; }
+    .scene3.on{ display:grid; opacity:1; grid-template-columns:1fr 1fr; }
+    .scene3::before{
+      content:""; position:absolute; top:0; bottom:0; left:50%;
+      width:2px; background:rgba(255,255,255,0.14);
+      box-shadow:0 0 35px rgba(255,255,255,0.12);
+      z-index:5;
+    }
+    .half{ position:relative; overflow:hidden; display:grid; grid-template-rows: 1fr auto; padding: clamp(14px, 2.5vw, 26px); gap:14px; }
+    .sea{
+      background:
+        radial-gradient(1200px 700px at 30% 15%, rgba(255,160,200,0.22), transparent 55%),
+        linear-gradient(180deg, rgba(40,140,210,0.88) 0%, rgba(8,60,120,0.94) 58%, rgba(5,32,72,0.97) 100%);
+      border-right:1px solid rgba(255,255,255,0.08);
+    }
+    .sky{
+      background:
+        radial-gradient(900px 600px at 70% 20%, rgba(255,200,235,0.25), transparent 55%),
+        linear-gradient(180deg, rgba(125,210,255,0.98) 0%, rgba(140,230,255,0.86) 40%, rgba(255,235,250,0.66) 100%);
+    }
+    .mini-top{ position:absolute; top:16px; left:16px; right:16px; display:flex; justify-content:center; z-index:10; pointer-events:none; }
+    .mini-top span{
+      font-family:"Bangers"; letter-spacing:1px;
+      background:rgba(0,0,0,0.18);
+      border:1px solid rgba(255,255,255,0.18);
+      padding:8px 14px;
+      border-radius:999px;
+      backdrop-filter: blur(8px);
+      color:rgba(255,255,255,0.92);
+    }
+
+    .model-area{
+      position:relative;
+      display:grid;
+      place-items:center;
+      border-radius:18px;
+      background: rgba(0,0,0,0.12);
+      border:1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 55px rgba(0,0,0,0.18);
+      overflow:hidden;
+      min-height: clamp(260px, 52vh, 540px);
+    }
+
+    .waves{
+      position:absolute; left:-20%; right:-20%; bottom:0;
+      height:42%;
+      background:
+        radial-gradient(60px 18px at 20% 40%, rgba(255,255,255,0.16), transparent 65%),
+        radial-gradient(70px 20px at 55% 55%, rgba(255,255,255,0.14), transparent 65%),
+        radial-gradient(90px 24px at 80% 45%, rgba(255,255,255,0.12), transparent 65%),
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.00));
+      opacity:.9;
+      animation: wavesMove 6s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+    @keyframes wavesMove{ from{ transform: translateX(-2%) translateY(0); } to{ transform: translateX(2%) translateY(1%); } }
+
+    .cloud{
+      position:absolute; top:var(--top); left:-30%;
+      width:var(--w); height:calc(var(--w) * 0.35);
+      background:rgba(255,255,255,0.86);
+      border-radius:999px;
+      opacity:var(--op);
+      box-shadow:0 14px 30px rgba(0,0,0,0.08);
+      animation: cloudDrift var(--dur) linear infinite;
+      pointer-events:none;
+    }
+    .cloud::before,.cloud::after{ content:""; position:absolute; background:rgba(255,255,255,0.88); border-radius:999px; }
+    .cloud::before{ width:45%; height:75%; left:12%; top:-30%; }
+    .cloud::after { width:55%; height:90%; right:10%; top:-45%; }
+    @keyframes cloudDrift{ from{ transform: translateX(0);} to{ transform: translateX(170vw);} }
+
+    .ship, .plane{ filter: drop-shadow(0 18px 26px rgba(0,0,0,0.30)); }
+    .ship{ width:min(360px, 70%); transform-origin:50% 80%; animation: shipBob 2.2s ease-in-out infinite; }
+    @keyframes shipBob{ 0%{ transform: translateY(0) rotate(-1.2deg); } 50%{ transform: translateY(8px) rotate(1.2deg); } 100%{ transform: translateY(0) rotate(-1.2deg); } }
+    .ship-glide{ position:absolute; left:-10%; right:-10%; top:18%; height:100%; display:grid; place-items:center; animation: shipGlide 7.5s ease-in-out infinite alternate; pointer-events:none; }
+    @keyframes shipGlide{ from{ transform: translateX(-2%);} to{ transform: translateX(6%);} }
+
+    .plane{ width:min(380px, 72%); transform-origin:50% 55%; animation: planeFloat 1.8s ease-in-out infinite; }
+    @keyframes planeFloat{ 0%{ transform: translateY(0) rotate(1deg); } 50%{ transform: translateY(-10px) rotate(-1deg); } 100%{ transform: translateY(0) rotate(1deg); } }
+    .plane-glide{ position:absolute; left:-10%; right:-10%; top:16%; height:100%; display:grid; place-items:center; animation: planeGlide 6.5s ease-in-out infinite alternate; pointer-events:none; }
+    @keyframes planeGlide{ from{ transform: translateX(6%);} to{ transform: translateX(-4%);} }
+
+    .buzzer-wrap{ display:grid; place-items:center; padding-bottom:8px; }
+    .buzzer{
+      font-family:"Bangers";
+      letter-spacing: 1.4px;
+      font-size: clamp(22px, 2.2vw, 32px);
+      color: rgba(255,255,255,0.95);
+      background: linear-gradient(180deg, var(--red2), var(--red));
+      border: 1px solid rgba(0,0,0,0.25);
+      border-radius: 999px;
+      padding: 14px 28px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 12px 0 rgba(0,0,0,0.22), 0 24px 45px rgba(0,0,0,0.25);
+      transform: translateY(0);
+      transition: transform 90ms ease, filter 90ms ease;
+    }
+    .buzzer:hover{ transform: translateY(-1px); filter: brightness(1.03); }
+    .buzzer:active{ transform: translateY(8px); box-shadow: 0 4px 0 rgba(0,0,0,0.22), 0 18px 35px rgba(0,0,0,0.22); filter: brightness(0.98); }
+
+    /* ===== Step 4 scenes ===== */
+    .scene4{ position:fixed; inset:0; z-index:60; display:none; opacity:0; transition: opacity 220ms ease; }
+    .scene4.on{ display:grid; opacity:1; }
+    .stage{ position:relative; height:100%; display:grid; place-items:center; padding:18px; overflow:hidden; }
+
+    /* ===== Ship cutscene base bg: 5s day->night ===== */
+    .ship24h{
+      background:
+        radial-gradient(900px 600px at 50% 10%, rgba(255,180,220,0.22), transparent 55%),
+        linear-gradient(180deg, #ffb3d8 0%, #72c7ff 35%, #1c6bd6 70%, #07306f 100%);
+      animation: dayNight 5s linear forwards;
+    }
+    @keyframes dayNight{
+      0%{ filter: brightness(1.06) saturate(1.10); }
+      40%{ filter: brightness(1.12) saturate(1.18); }
+      70%{ filter: brightness(0.92) saturate(1.06); }
+      100%{ filter: brightness(0.78) saturate(0.98); }
+    }
+
+    .swayCam{
+      position:absolute; inset:0;
+      animation: cuteSway 1.45s ease-in-out infinite;
+      transform-origin: 50% 60%;
+    }
+    @keyframes cuteSway{
+      0%{ transform: rotate(-0.7deg) translateY(0px); }
+      50%{ transform: rotate(0.8deg) translateY(6px); }
+      100%{ transform: rotate(-0.7deg) translateY(0px); }
+    }
+
+    .sunMoon{
+      position:absolute; top:10%; left:8%;
+      width:110px; height:110px; border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,170,80,0.95));
+      box-shadow: 0 20px 60px rgba(255,170,80,0.25);
+      animation: sunPath 5s linear forwards;
+      pointer-events:none;
+    }
+    .sunMoon::after{
+      content:"";
+      position:absolute; inset:0; border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(220,235,255,0.95));
+      opacity:0;
+      animation: moonIn 5s linear forwards;
+    }
+    @keyframes sunPath{
+      0%{ transform: translate(0,0); opacity:1; }
+      55%{ transform: translate(62vw,-2vh); opacity:1; }
+      82%{ transform: translate(84vw,18vh); opacity:.25; }
+      100%{ transform: translate(92vw,26vh); opacity:0; }
+    }
+    @keyframes moonIn{ 0%,68%{ opacity:0; } 100%{ opacity:1; } }
+
+    /* ===== Ship cutscene: make it look like REAL SHIP on sea ===== */
+    .shipDeck{
+      width:min(1020px, 94vw);
+      height:min(590px, 74vh);
+      border-radius:26px;
+      background: rgba(0,0,0,0.10);
+      border:1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 30px 100px rgba(0,0,0,0.38);
+      position:relative;
+      overflow:hidden;
+      padding:18px;
+      display:grid;
+      place-items:center;
+    }
+
+    .shipSea{
+      position:absolute;
+      left:-12%;
+      right:-12%;
+      bottom:-6%;
+      height:55%;
+      background:
+        radial-gradient(1000px 380px at 50% 0%, rgba(255,255,255,0.10), transparent 65%),
+        linear-gradient(180deg, rgba(18,120,210,0.88) 0%, rgba(6,70,160,0.96) 55%, rgba(3,35,95,0.99) 100%);
+      box-shadow: inset 0 18px 70px rgba(0,0,0,0.22);
+      filter:saturate(1.05);
+    }
+    .shipSea::before{
+      content:"";
+      position:absolute; inset:-18% -12% 0 -12%;
+      background:
+        radial-gradient(90px 22px at 10% 45%, rgba(255,255,255,0.16), transparent 72%),
+        radial-gradient(110px 26px at 28% 55%, rgba(255,255,255,0.14), transparent 72%),
+        radial-gradient(95px 22px at 46% 48%, rgba(255,255,255,0.15), transparent 72%),
+        radial-gradient(120px 28px at 64% 58%, rgba(255,255,255,0.13), transparent 72%),
+        radial-gradient(90px 22px at 82% 50%, rgba(255,255,255,0.15), transparent 72%);
+      opacity:0.95;
+      animation: seaDrift 2.6s ease-in-out infinite alternate;
+    }
+    @keyframes seaDrift{
+      from{ transform: translateX(-1.4%) translateY(0); }
+      to  { transform: translateX(1.4%) translateY(0.6%); }
+    }
+
+    .bigShipWrap{
+      position:absolute;
+      left:50%;
+      bottom:12%;
+      width:min(860px, 92vw);
+      z-index:2;
+      filter: drop-shadow(0 22px 40px rgba(0,0,0,0.40));
+      pointer-events:none;
+      transform-origin: 50% 80%;
+      animation: shipCuteSway 1.5s ease-in-out infinite;
+    }
+    @keyframes shipCuteSway{
+      0%{ transform: translateX(-50%) rotate(-0.6deg) translateY(0); }
+      50%{ transform: translateX(-50%) rotate(0.7deg) translateY(6px); }
+      100%{ transform: translateX(-50%) rotate(-0.6deg) translateY(0); }
+    }
+
+    .clockTag{
+      position:absolute; top:16px; left:16px;
+      font-family:"Bangers";
+      letter-spacing:1px;
+      font-size:22px;
+      background: rgba(0,0,0,0.18);
+      border:1px solid rgba(255,255,255,0.18);
+      padding:10px 14px;
+      border-radius:999px;
+      backdrop-filter: blur(10px);
+      z-index:10;
+    }
+
+    .charRow{
+      display:flex;
+      gap: clamp(18px, 4vw, 90px);
+      align-items:flex-end;
+      justify-content:center;
+      padding-bottom: 160px;
+      position:relative;
+      z-index:3;
+    }
+    .avatar{
+      width:min(320px, 40vw);
+      max-width:320px;
+      aspect-ratio: 1/1.15;
+      display:grid;
+      place-items:center;
+      filter: drop-shadow(0 22px 35px rgba(0,0,0,0.35));
+    }
+
+    .talkMouth{ transform-origin: 50% 50%; animation: mouthTalk .36s ease-in-out infinite; }
+    @keyframes mouthTalk{ 0%,100%{ transform: scaleY(.50);} 50%{ transform: scaleY(1.65);} }
+
+    .laughBop{ transform-origin: 50% 85%; animation: laughShake .21s ease-in-out infinite; }
+    @keyframes laughShake{ 0%{transform:translateY(0) rotate(-1deg);} 50%{transform:translateY(-5px) rotate(1.6deg);} 100%{transform:translateY(0) rotate(-1deg);} }
+    .laughLines{ opacity:.95; animation: laughLines 0.21s ease-in-out infinite; }
+    @keyframes laughLines{ 0%,100%{ transform: translateY(0); opacity:.78; } 50%{ transform: translateY(-2px); opacity:1; } }
+
+    .continueWrap{
+      position:absolute; left:0; right:0; bottom:44px;
+      display:grid; place-items:center;
+      opacity:0; transform: translateY(10px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      z-index: 100;
+    }
+    .continueWrap.show{ opacity:1; transform: translateY(0); }
+
+    /* ===== Plane cutscene: plane fixed, clouds move ===== */
+    .planeCry{
+      background:
+        radial-gradient(900px 600px at 40% 10%, rgba(255,200,235,0.25), transparent 55%),
+        linear-gradient(180deg, rgba(120,210,255,0.98) 0%, rgba(180,245,255,0.86) 45%, rgba(255,240,250,0.70) 100%);
+    }
+    .planeStage{
+      width:min(1020px, 94vw);
+      height:min(590px, 74vh);
+      border-radius:26px;
+      background: rgba(0,0,0,0.06);
+      border:1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.25);
+      position:relative;
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+    }
+
+    .cloudLane{ position:absolute; inset:0; pointer-events:none; filter: drop-shadow(0 14px 18px rgba(0,0,0,0.08)); }
+    .cloudPuff{
+      position:absolute; left:-30%; top: var(--t);
+      width: var(--w); height: calc(var(--w) * 0.36);
+      background: rgba(255,255,255,0.90);
+      border-radius: 999px;
+      opacity: var(--o);
+      animation: laneMove var(--d) linear infinite;
+    }
+    .cloudPuff::before,.cloudPuff::after{ content:""; position:absolute; background: rgba(255,255,255,0.92); border-radius: 999px; }
+    .cloudPuff::before{ width:45%; height:75%; left:10%; top:-30%; }
+    .cloudPuff::after { width:58%; height:95%; right:8%; top:-45%; }
+    @keyframes laneMove{ from{ transform: translateX(0); } to{ transform: translateX(175vw); } }
+
+    .planeHold{
+      position:relative;
+      width:min(860px, 90vw);
+      height:min(440px, 56vh);
+      display:grid; place-items:center;
+      animation: planeHoldBob 1.6s ease-in-out infinite;
+      z-index:5;
+    }
+    @keyframes planeHoldBob{
+      0%,100%{ transform: translateY(0) rotate(0.6deg); }
+      50%{ transform: translateY(-11px) rotate(-0.6deg); }
+    }
+
+    /* CRY effects stronger */
+    .cryFace{ animation: sob .55s ease-in-out infinite; transform-origin:50% 60%; }
+    @keyframes sob{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(2px); } }
+
+    .tearBig{ animation: tearFall .52s linear infinite; opacity:.98; }
+    .tearBig:nth-child(2){ animation-delay:.12s; }
+    .tearBig:nth-child(3){ animation-delay:.24s; }
+    .tearBig:nth-child(4){ animation-delay:.36s; }
+    @keyframes tearFall{
+      0%{ transform: translateY(0); opacity:0; }
+      16%{ opacity:.98; }
+      100%{ transform: translateY(36px); opacity:0; }
+    }
+
+    .sniff{
+      position:absolute;
+      top: 14px;
+      right: 18px;
+      font-family:"Bangers";
+      color: rgba(0,0,0,0.55);
+      background: rgba(255,255,255,0.70);
+      border: 2px solid rgba(0,0,0,0.14);
+      padding: 8px 12px;
+      border-radius: 999px;
+      transform: rotate(-6deg);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      opacity:.0;
+      animation: sniffPop 1.2s ease-in-out infinite;
+    }
+    @keyframes sniffPop{
+      0%{ opacity:0; transform: translateY(6px) rotate(-6deg) scale(.98); }
+      30%{ opacity:1; transform: translateY(0) rotate(-6deg) scale(1); }
+      70%{ opacity:1; }
+      100%{ opacity:0; transform: translateY(-6px) rotate(-6deg) scale(.98); }
+    }
+
+    .continuePlaneWrap{
+      position:absolute; left:0; right:0; bottom:18px;
+      display:grid; place-items:center;
+      opacity:0; transform: translateY(10px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      z-index: 50;
+    }
+    .continuePlaneWrap.show{ opacity:1; transform: translateY(0); }
+
+    /* ===== Endings ===== */
+    .ending{ position:fixed; inset:0; z-index:200; display:none; place-items:center; overflow:hidden; }
+    .ending.on{ display:grid; }
+
+    /* Happy ending: background */
+    .ending-ship{
+      background:
+        radial-gradient(1000px 700px at 20% 10%, rgba(255,120,180,0.25), transparent 55%),
+        radial-gradient(900px 600px at 80% 30%, rgba(120,210,255,0.20), transparent 55%),
+        linear-gradient(135deg, rgba(12,18,34,1) 0%, rgba(30,12,40,1) 40%, rgba(12,36,44,1) 100%);
+    }
+    .ending-ship::after{
+      content:""; position:absolute; inset:-40%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.14), transparent 55%),
+                  radial-gradient(circle at 70% 60%, rgba(255,95,191,0.12), transparent 58%);
+      animation: glow 2.2s ease-in-out infinite alternate;
+      pointer-events:none;
+      opacity:.9;
+    }
+    @keyframes glow{ from{ transform: translate(-1%, -1%) scale(1.02);} to{ transform: translate(1%, 1%) scale(1.06);} }
+
+    .poster{
+      width:min(640px, 92vw);
+      border-radius:24px;
+      background: rgba(255,255,255,0.07);
+      border:1px solid rgba(255,255,255,0.20);
+      box-shadow: 0 30px 120px rgba(0,0,0,0.50);
+      backdrop-filter: blur(12px);
+      padding:16px;
+      position:relative;
+      z-index:2;
+      animation: posterIn 360ms ease-out forwards;
+    }
+    @keyframes posterIn{ from{ opacity:0; transform: translateY(18px) scale(.98); } to{ opacity:1; transform: translateY(-4px) scale(1); } }
+
+    .poster-inner{
+      border-radius:20px;
+      background: rgba(255,245,250,0.93);
+      border: 7px solid rgba(10,10,10,0.14);
+      padding: 18px;
+      display:grid;
+      gap: 14px;
+    }
+
+    /* Real image poster (Uncle Sam) */
+    .poster-art.real-img{
+      height: 280px;
+      border-radius: 18px;
+      background: #f3f3f3;
+      border: 4px solid rgba(0,0,0,0.10);
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+    }
+    .poster-art.real-img img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(100%) contrast(1.15) brightness(1.02);
+    }
+
+    .poster-text{
+      text-align:center;
+      font-family:"Bangers";
+      color: rgba(12,12,16,0.92);
+      letter-spacing: 2px;
+      line-height:1;
+    }
+    .poster-title{ font-size: 34px; }
+    .poster-title.big{ font-size: 66px; color: rgba(220,30,80,0.95); }
+    .poster-title.small{ font-size: 30px; }
+    .poster-sign{ text-align:center; font-weight: 900; color: rgba(0,0,0,0.68); }
+
+    .fireworks{ position:absolute; inset:0; pointer-events:none; z-index:1; }
+    .fw{ position:absolute; width:10px; height:10px; border-radius:999px; background:white; box-shadow:0 0 30px rgba(255,255,255,0.7); animation: boom 900ms ease-out forwards; opacity:0; }
+    @keyframes boom{ 0%{ transform: scale(0.2); opacity:0; } 20%{ opacity:1; } 100%{ transform: scale(1.0); opacity:0; } }
+    .spark{ position:absolute; width:6px; height:6px; border-radius:999px; opacity:.95; animation: spark 900ms ease-out forwards; }
+    @keyframes spark{ from{ transform: translate(0,0) scale(.9); opacity:1; } to{ transform: translate(var(--dx), var(--dy)) scale(.6); opacity:0; } }
+
+    /* ===== Sad ending with REAL Rhodes harbor photo ===== */
+    .ending-arrival.photo {
+      position:fixed;
+      inset:0;
+      z-index:200;
+      display:none;
+      place-items:center;
+      overflow:hidden;
+
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.70) 100%),
+        url("rhodes-harbor.jpg");
+      background-size: cover;
+      background-position: center;
+    }
+    .ending-arrival.photo.on{ display:grid; }
+
+    .arrival-overlay{
+      position:absolute;
+      inset:0;
+      background: radial-gradient(900px 500px at 50% 20%, rgba(255,255,255,0.10), transparent 60%);
+      pointer-events:none;
+    }
+
+    .arrival-caption{
+      position:absolute;
+      left:50%;
+      bottom:30px;
+      transform:translateX(-50%);
+      font-family:"Bangers", cursive;
+      font-size: clamp(36px, 5vw, 72px);
+      letter-spacing:2px;
+      color: rgba(255,255,255,0.92);
+      text-shadow: 0 14px 60px rgba(0,0,0,0.65);
+      text-align:center;
+      padding: 0 16px;
+      z-index: 20;
+    }
+
+    .harbor-plane{
+      position:absolute;
+      right: 12%;
+      bottom: 22%;
+      width: min(360px, 46vw);
+      z-index: 15;
+      filter: drop-shadow(0 18px 35px rgba(0,0,0,0.35));
+      transform-origin: 50% 60%;
+      animation: harborPlaneFloat 1.8s ease-in-out infinite;
+    }
+    @keyframes harborPlaneFloat{
+      0%{ transform: translateY(0) rotate(1deg); }
+      50%{ transform: translateY(-10px) rotate(-1deg); }
+      100%{ transform: translateY(0) rotate(1deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .scene3.on{ grid-template-columns:1fr; grid-template-rows:1fr 1fr; }
+      .scene3::before{ display:none; }
+      .sea{ border-right:none; border-bottom:1px solid rgba(255,255,255,0.10); }
+      .harbor-plane{ right: 8%; bottom: 26%; width: min(360px, 70vw); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" id="bg"></div>
+  <div class="grain"></div>
+  <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+  <!-- Step 1-2 UI -->
+  <main class="wrap" id="wrap">
+    <section class="card" role="dialog" aria-live="polite">
+      <h1 class="title" id="mainText">Καλήσπερα, Ζωη</h1>
+      <p class="subtitle" id="subText">Ένα κλικ και ξεκινάμε ✨</p>
+      <div class="row" id="row"></div>
+      <div class="hint" id="hint">Μπορείς και με <span class="kbd">Space</span> ή <span class="kbd">Enter</span></div>
+    </section>
+  </main>
+
+  <!-- WASTED -->
+  <section class="wasted" id="wasted">
+    <div class="stamp">WASTED</div>
+    <div class="sub">Το «Όχι» δεν ήταν επιλογή 😈 (refresh για restart)</div>
+  </section>
+
+  <div class="fade" id="fade"></div>
+  <div class="toast" id="toast">🔊 Αν δεν παίζει μουσική: πάτα μια φορά σε οποιοδήποτε κουμπί</div>
+
+  <!-- Step 3 split -->
+  <section class="scene3" id="scene3" aria-label="Step 3 επιλογή μεταφοράς">
+    <div class="mini-top"><span>Step 3: Διάλεξε μεταφορά</span></div>
+
+    <div class="half sea">
+      <div class="model-area">
+        <div class="waves"></div>
+        <div class="ship-glide">
+          <svg class="ship" viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" aria-label="Cartoon ship">
+            <ellipse cx="260" cy="305" rx="150" ry="22" fill="rgba(255,255,255,0.10)"/>
+            <path d="M115 210 L410 210 L382 285 Q260 318 138 285 Z"
+                  fill="#ffcc66" stroke="#3a2a1e" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M145 240 Q260 270 375 240" fill="none" stroke="#ff6aa9" stroke-width="10" stroke-linecap="round"/>
+            <rect x="170" y="150" width="180" height="70" rx="18"
+                  fill="#fff3e0" stroke="#3a2a1e" stroke-width="8"/>
+            <circle cx="210" cy="185" r="14" fill="#6ad7ff" stroke="#3a2a1e" stroke-width="7"/>
+            <circle cx="260" cy="185" r="14" fill="#6ad7ff" stroke="#3a2a1e" stroke-width="7"/>
+            <circle cx="310" cy="185" r="14" fill="#6ad7ff" stroke="#3a2a1e" stroke-width="7"/>
+            <rect x="255" y="70" width="16" height="140" rx="8" fill="#7b5b42" stroke="#3a2a1e" stroke-width="8"/>
+            <path d="M270 85 Q365 140 270 200 Z"
+                  fill="#ffffff" stroke="#3a2a1e" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M270 110 Q335 140 270 170" fill="none" stroke="#ff6aa9" stroke-width="7" stroke-linecap="round"/>
+            <path d="M262 55 L262 80" stroke="#3a2a1e" stroke-width="8" stroke-linecap="round"/>
+            <path d="M262 58 Q290 60 300 75 Q285 88 262 82 Z"
+                  fill="#ff3b4f" stroke="#3a2a1e" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M80 292 Q120 270 160 292 T240 292 T320 292 T400 292 T480 292"
+                  fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="12" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="buzzer-wrap">
+        <button class="buzzer" id="btnShip">ΠΛΟΙΟ</button>
+      </div>
+    </div>
+
+    <div class="half sky">
+      <div class="cloud" style="--top:10%; --w:220px; --op:0.85; --dur:18s;"></div>
+      <div class="cloud" style="--top:22%; --w:160px; --op:0.75; --dur:14s; animation-delay:-6s;"></div>
+      <div class="cloud" style="--top:36%; --w:260px; --op:0.80; --dur:22s; animation-delay:-12s;"></div>
+      <div class="cloud" style="--top:52%; --w:180px; --op:0.70; --dur:16s; animation-delay:-9s;"></div>
+
+      <div class="model-area">
+        <div class="plane-glide">
+          <svg class="plane" viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" aria-label="Cartoon plane">
+            <ellipse cx="290" cy="230" rx="170" ry="26" fill="rgba(0,0,0,0.10)"/>
+            <path d="M90 160 Q145 110 270 120 Q420 132 480 160 Q430 195 270 205 Q145 215 90 160 Z"
+                  fill="#ffffff" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M78 160 Q88 130 115 126 Q140 122 155 145 Q120 160 78 160 Z"
+                  fill="#ff6aa9" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M245 170 L355 245 L280 248 L205 188 Z"
+                  fill="#ffcc66" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M430 150 L500 118 L488 165 Z"
+                  fill="#ffcc66" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M420 170 L500 200 L460 220 Z"
+                  fill="#ffcc66" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+            <circle cx="190" cy="155" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+            <circle cx="230" cy="150" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+            <circle cx="270" cy="148" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+            <circle cx="310" cy="150" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+            <path d="M310 205 Q340 190 365 205 Q350 238 320 238 Q300 228 310 205 Z"
+                  fill="#ffffff" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+            <circle cx="337" cy="217" r="12" fill="#ff6aa9" stroke="#2a2a2a" stroke-width="7"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="buzzer-wrap">
+        <button class="buzzer" id="btnPlane">ΑΕΡΟΠΛΑΝΟ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4 ship cutscene -->
+  <section class="scene4 ship24h" id="scene4Ship">
+    <div class="stage">
+      <div class="sunMoon"></div>
+
+      <div class="swayCam">
+        <div class="shipDeck">
+          <div class="clockTag" id="clockTag">⏱ 00:00 / 24:00</div>
+
+          <div class="shipSea"></div>
+
+          <div class="bigShipWrap" aria-hidden="true">
+            <svg viewBox="0 0 900 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <path d="M120 285 Q220 250 320 285 T520 285 T720 285"
+                    fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="18" stroke-linecap="round"/>
+              <path d="M160 305 Q260 275 360 305 T560 305 T760 305"
+                    fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round"/>
+
+              <path d="M150 190 L770 190 L725 300 Q450 340 175 300 Z"
+                    fill="#ffcc66" stroke="#2b1f16" stroke-width="12" stroke-linejoin="round"/>
+
+              <path d="M210 235 Q450 280 690 235" fill="none"
+                    stroke="#ff5fbf" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+
+              <rect x="290" y="120" width="320" height="110" rx="28"
+                    fill="#fff3e0" stroke="#2b1f16" stroke-width="12"/>
+              <rect x="330" y="85" width="240" height="55" rx="22"
+                    fill="#ffffff" stroke="#2b1f16" stroke-width="12"/>
+
+              <g>
+                <circle cx="360" cy="175" r="18" fill="#6ad7ff" stroke="#2b1f16" stroke-width="10"/>
+                <circle cx="420" cy="175" r="18" fill="#6ad7ff" stroke="#2b1f16" stroke-width="10"/>
+                <circle cx="480" cy="175" r="18" fill="#6ad7ff" stroke="#2b1f16" stroke-width="10"/>
+                <circle cx="540" cy="175" r="18" fill="#6ad7ff" stroke="#2b1f16" stroke-width="10"/>
+              </g>
+
+              <rect x="445" y="40" width="18" height="110" rx="9"
+                    fill="#7b5b42" stroke="#2b1f16" stroke-width="10"/>
+              <path d="M462 55 Q560 95 462 140 Z"
+                    fill="#ffffff" stroke="#2b1f16" stroke-width="10" stroke-linejoin="round"/>
+              <path d="M462 78 Q525 100 462 122" fill="none"
+                    stroke="#ff5fbf" stroke-width="9" stroke-linecap="round"/>
+
+              <g opacity="0.95">
+                <circle cx="260" cy="255" r="14" fill="#6ad7ff" stroke="#2b1f16" stroke-width="9"/>
+                <circle cx="340" cy="266" r="14" fill="#6ad7ff" stroke="#2b1f16" stroke-width="9"/>
+                <circle cx="420" cy="272" r="14" fill="#6ad7ff" stroke="#2b1f16" stroke-width="9"/>
+                <circle cx="500" cy="272" r="14" fill="#6ad7ff" stroke="#2b1f16" stroke-width="9"/>
+                <circle cx="580" cy="266" r="14" fill="#6ad7ff" stroke="#2b1f16" stroke-width="9"/>
+                <circle cx="660" cy="255" r="14" fill="#6ad7ff" stroke="#2b1f16" stroke-width="9"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="charRow">
+            <!-- BOY -->
+            <div class="avatar" aria-label="Boy talking">
+              <svg viewBox="0 0 240 260" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="120" cy="244" rx="70" ry="14" fill="rgba(0,0,0,0.18)"/>
+                <path d="M60 210 Q120 250 180 210 Q182 165 160 140 Q120 115 80 140 Q58 165 60 210 Z"
+                      fill="#1b1f2a" stroke="#0a0b10" stroke-width="6" stroke-linejoin="round"/>
+                <rect x="108" y="128" width="24" height="24" rx="10" fill="#f2c7a4" stroke="#0a0b10" stroke-width="6"/>
+                <rect x="70" y="30" width="100" height="110" rx="34" fill="#f2c7a4" stroke="#0a0b10" stroke-width="6"/>
+                <path d="M70 70 Q84 26 130 28 Q176 30 170 74 Q152 56 130 58 Q108 56 92 66 Q82 72 70 70 Z"
+                      fill="#151515" stroke="#0a0b10" stroke-width="6" stroke-linejoin="round"/>
+                <circle cx="105" cy="86" r="9" fill="#0a0b10"/>
+                <circle cx="140" cy="86" r="9" fill="#0a0b10"/>
+                <circle cx="102" cy="83" r="3" fill="#ffffff"/>
+                <circle cx="137" cy="83" r="3" fill="#ffffff"/>
+
+                <g class="talkMouth">
+                  <ellipse cx="120" cy="121" rx="16" ry="12" fill="#0a0b10"/>
+                  <ellipse cx="120" cy="124" rx="11" ry="7" fill="#b21a2f" opacity="0.85"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- GIRL -->
+            <div class="avatar laughBop" aria-label="Girl laughing">
+              <svg viewBox="0 0 240 260" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="120" cy="244" rx="70" ry="14" fill="rgba(0,0,0,0.18)"/>
+                <path d="M56 210 Q120 252 184 210 Q188 168 164 142 Q120 116 76 142 Q52 168 56 210 Z"
+                      fill="#1d3a70" stroke="#0a0b10" stroke-width="6" stroke-linejoin="round"/>
+                <rect x="108" y="128" width="24" height="24" rx="10" fill="#f1c1a2" stroke="#0a0b10" stroke-width="6"/>
+                <rect x="70" y="30" width="100" height="110" rx="34" fill="#f1c1a2" stroke="#0a0b10" stroke-width="6"/>
+                <path d="M70 70 Q84 26 130 28 Q176 30 170 74 Q152 56 130 58 Q108 56 92 66 Q82 72 70 70 Z"
+                      fill="#b14a14" stroke="#0a0b10" stroke-width="6" stroke-linejoin="round"/>
+                <circle cx="105" cy="86" r="9" fill="#38a6ff" stroke="#0a0b10" stroke-width="4"/>
+                <circle cx="140" cy="86" r="9" fill="#38a6ff" stroke="#0a0b10" stroke-width="4"/>
+                <circle cx="102" cy="83" r="3" fill="#ffffff"/>
+                <circle cx="137" cy="83" r="3" fill="#ffffff"/>
+                <path d="M147 104 q10 0 10 10" fill="none" stroke="#cfd6df" stroke-width="4" stroke-linecap="round"/>
+
+                <path d="M102 112 Q120 134 138 112" fill="none" stroke="#0a0b10" stroke-width="9" stroke-linecap="round"/>
+                <path d="M104 114 Q120 128 136 114" fill="none" stroke="#ff6a88" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+
+                <g class="laughLines">
+                  <path d="M84 112 q-8 6 -8 16" fill="none" stroke="rgba(10,11,16,0.55)" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M156 112 q8 6 8 16" fill="none" stroke="rgba(10,11,16,0.55)" stroke-width="4" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="continueWrap" id="contShip">
+            <button class="buzzer" id="btnContShip">ΣΥΝΕΧΕΙΑ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4 plane cutscene -->
+  <section class="scene4 planeCry" id="scene4Plane">
+    <div class="stage">
+      <div class="planeStage">
+
+        <div class="sniff">SNIF…</div>
+
+        <div class="cloudLane" style="opacity:.70;">
+          <div class="cloudPuff" style="--t:10%; --w:280px; --o:0.82; --d:13s;"></div>
+          <div class="cloudPuff" style="--t:26%; --w:190px; --o:0.75; --d:10.5s; animation-delay:-5s;"></div>
+          <div class="cloudPuff" style="--t:42%; --w:340px; --o:0.70; --d:16.8s; animation-delay:-9s;"></div>
+        </div>
+
+        <div class="planeHold">
+          <svg viewBox="0 0 860 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Plane fixed, clouds moving">
+            <defs>
+              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="18" stdDeviation="12" flood-color="rgba(0,0,0,0.18)"/>
+              </filter>
+            </defs>
+
+            <g filter="url(#softShadow)">
+              <path d="M110 190 Q175 115 370 125 Q595 140 705 190 Q645 240 370 252 Q175 265 110 190 Z"
+                    fill="#ffffff" stroke="#111318" stroke-width="10" stroke-linejoin="round"/>
+              <path d="M92 190 Q106 150 140 146 Q178 142 194 172 Q152 190 92 190 Z"
+                    fill="#ff6aa9" stroke="#111318" stroke-width="10" stroke-linejoin="round"/>
+              <path d="M340 205 L520 320 L400 322 L285 235 Z"
+                    fill="#ffcc66" stroke="#111318" stroke-width="10" stroke-linejoin="round"/>
+              <path d="M640 168 L760 120 L744 194 Z"
+                    fill="#ffcc66" stroke="#111318" stroke-width="10" stroke-linejoin="round"/>
+              <path d="M628 220 L760 262 L690 300 Z"
+                    fill="#ffcc66" stroke="#111318" stroke-width="10" stroke-linejoin="round"/>
+
+              <!-- BIG window (bigger + clearer) -->
+              <rect x="210" y="140" width="240" height="128" rx="34" fill="#6ad7ff" stroke="#111318" stroke-width="10"/>
+              <!-- glass highlight -->
+              <path d="M230 158 Q280 150 330 162" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="8" stroke-linecap="round"/>
+
+              <!-- Boy crying face INSIDE the window (bigger + obvious sadness) -->
+              <g class="cryFace" transform="translate(240,160)">
+                <rect x="0" y="0" width="180" height="98" rx="30" fill="#f2c7a4" stroke="#0a0b10" stroke-width="8"/>
+                <path d="M-2 22 Q16 -14 90 -12 Q166 -10 182 24 Q154 10 128 18 Q106 26 90 20 Q70 14 50 22 Q26 32 -2 22 Z"
+                      fill="#151515" stroke="#0a0b10" stroke-width="7" stroke-linejoin="round"/>
+
+                <path d="M36 38 Q56 24 76 38" fill="none" stroke="#0a0b10" stroke-width="7" stroke-linecap="round"/>
+                <path d="M104 38 Q124 24 144 38" fill="none" stroke="#0a0b10" stroke-width="7" stroke-linecap="round"/>
+
+                <circle cx="62" cy="56" r="10" fill="#0a0b10"/>
+                <circle cx="122" cy="56" r="10" fill="#0a0b10"/>
+                <circle cx="58" cy="52" r="3.2" fill="#ffffff"/>
+                <circle cx="118" cy="52" r="3.2" fill="#ffffff"/>
+
+                <path d="M70 84 Q92 70 114 84" fill="none" stroke="#0a0b10" stroke-width="10" stroke-linecap="round"/>
+                <path d="M74 86 Q92 78 110 86" fill="none" stroke="#b21a2f" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+
+                <g class="tearBig" transform="translate(48,68)">
+                  <path d="M0 0 Q10 16 0 34 Q-10 16 0 0 Z" fill="#38a6ff"/>
+                </g>
+                <g class="tearBig" transform="translate(132,68)">
+                  <path d="M0 0 Q10 16 0 34 Q-10 16 0 0 Z" fill="#38a6ff"/>
+                </g>
+                <g class="tearBig" transform="translate(90,70)" opacity="0.70">
+                  <path d="M0 0 Q8 14 0 30 Q-8 14 0 0 Z" fill="#38a6ff"/>
+                </g>
+              </g>
+
+              <circle cx="470" cy="188" r="16" fill="#6ad7ff" stroke="#111318" stroke-width="10"/>
+              <circle cx="535" cy="186" r="16" fill="#6ad7ff" stroke="#111318" stroke-width="10"/>
+              <circle cx="600" cy="188" r="16" fill="#6ad7ff" stroke="#111318" stroke-width="10"/>
+
+              <path d="M560 250 Q602 224 640 250 Q618 302 574 302 Q542 288 560 250 Z"
+                    fill="#ffffff" stroke="#111318" stroke-width="10" stroke-linejoin="round"/>
+              <circle cx="600" cy="270" r="16" fill="#ff6aa9" stroke="#111318" stroke-width="10"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="cloudLane" style="opacity:.52;">
+          <div class="cloudPuff" style="--t:56%; --w:380px; --o:0.55; --d:15.5s; animation-delay:-7s;"></div>
+          <div class="cloudPuff" style="--t:62%; --w:240px; --o:0.50; --d:11.8s; animation-delay:-2s;"></div>
+        </div>
+
+        <div class="continuePlaneWrap" id="contPlane">
+          <button class="buzzer" id="btnContPlane">ΣΥΝΕΧΕΙΑ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Happy ending -->
+  <section class="ending ending-ship" id="endingShip">
+    <div class="fireworks" id="fireworks"></div>
+
+    <div class="poster" aria-label="Happy ending poster">
+      <div class="poster-inner">
+        <!-- REAL Uncle Sam image, black & white -->
+        <div class="poster-art real-img" aria-hidden="true">
+          <!-- Put your Uncle Sam image file in the same folder as index.html named: uncle-sam.jpg -->
+          <img src="uncle-sam.jpg" alt="Uncle Sam poster (B/W)">
+        </div>
+
+        <div class="poster-text">
+          <div class="poster-title small">ΕΚΑΝΕΣ ΤΗ</div>
+          <div class="poster-title big">ΣΩΣΤΗ</div>
+          <div class="poster-title">ΕΠΙΛΟΓΗ</div>
+        </div>
+        <div class="poster-sign">🎉 Rhodes approved 🎉</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sad ending: REAL Rhodes harbor photo + animated plane -->
+  <section class="ending ending-arrival photo" id="endingPlane">
+    <div class="arrival-overlay"></div>
+
+    <div class="harbor-plane" aria-hidden="true">
+      <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" aria-label="Cartoon plane">
+        <ellipse cx="290" cy="230" rx="170" ry="26" fill="rgba(0,0,0,0.10)"/>
+        <path d="M90 160 Q145 110 270 120 Q420 132 480 160 Q430 195 270 205 Q145 215 90 160 Z"
+              fill="#ffffff" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M78 160 Q88 130 115 126 Q140 122 155 145 Q120 160 78 160 Z"
+              fill="#ff6aa9" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M245 170 L355 245 L280 248 L205 188 Z"
+              fill="#ffcc66" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M430 150 L500 118 L488 165 Z"
+              fill="#ffcc66" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M420 170 L500 200 L460 220 Z"
+              fill="#ffcc66" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="190" cy="155" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+        <circle cx="230" cy="150" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+        <circle cx="270" cy="148" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+        <circle cx="310" cy="150" r="10" fill="#6ad7ff" stroke="#2a2a2a" stroke-width="6"/>
+        <path d="M310 205 Q340 190 365 205 Q350 238 320 238 Q300 228 310 205 Z"
+              fill="#ffffff" stroke="#2a2a2a" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="337" cy="217" r="12" fill="#ff6aa9" stroke="#2a2a2a" stroke-width="7"/>
+      </svg>
+    </div>
+
+    <div class="arrival-caption">Τουλάχιστον φτάσαμε Ρόδο</div>
+  </section>
+
+  <!-- Local audio (optional) -->
+  <audio id="audioHappy" src="lex_happy.mp3" preload="auto"></audio>
+  <audio id="audioSad" src="it_will_rain.mp3" preload="auto"></audio>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const rand = (a,b)=>Math.random()*(b-a)+a;
+
+    const bg = $("bg");
+    const floatLayer = $("floatLayer");
+    const wrap = $("wrap");
+    const mainText = $("mainText");
+    const subText = $("subText");
+    const row = $("row");
+    const hint = $("hint");
+    const wasted = $("wasted");
+    const fade = $("fade");
+    const toast = $("toast");
+
+    const scene3 = $("scene3");
+    const scene4Ship = $("scene4Ship");
+    const scene4Plane = $("scene4Plane");
+    const clockTag = $("clockTag");
+    const contShip = $("contShip");
+    const btnContShip = $("btnContShip");
+    const contPlane = $("contPlane");
+    const btnContPlane = $("btnContPlane");
+
+    const endingShip = $("endingShip");
+    const endingPlane = $("endingPlane");
+    const fireworks = $("fireworks");
+
+    const audioHappy = $("audioHappy");
+    const audioSad = $("audioSad");
+
+    let step = 1;
+
+    function fadeTo(fn){
+      fade.classList.add("on");
+      setTimeout(()=>{
+        fn();
+        fade.classList.remove("on");
+      }, 240);
+    }
+
+    function stopAudio(){
+      [audioHappy, audioSad].forEach(a=>{
+        if(!a) return;
+        a.pause();
+        a.currentTime = 0;
+      });
+    }
+
+    async function tryPlay(which){
+      try{
+        toast.classList.add("on");
+        setTimeout(()=>toast.classList.remove("on"), 2200);
+        which.volume = 0.9;
+        await which.play();
+      }catch(e){}
+    }
+
+    // Floating letters
+    const glyphs = ["Ρ","Ο","Δ","Ο","Σ","✦","✧","☼","♡","★"];
+    const COUNT = 16;
+    for(let i=0;i<COUNT;i++){
+      const d=document.createElement("div");
+      d.className="float";
+      d.textContent = Array.from({length: Math.floor(rand(6,12))}, () => glyphs[Math.floor(Math.random()*glyphs.length)]).join(" ");
+      d.style.setProperty("--y", `${rand(6,92)}vh`);
+      d.style.setProperty("--sz", `${rand(18,44)}px`);
+      d.style.setProperty("--rot", `${rand(-10,10)}deg`);
+      d.style.setProperty("--dur", `${rand(10,22)}s`);
+      d.style.setProperty("--op", `${rand(0.30,0.80)}`);
+      d.style.animationDelay = `${rand(0,10)}s`;
+      floatLayer.appendChild(d);
+    }
+
+    function renderStep1(){
+      mainText.textContent = "Καλήσπερα, Ζωη";
+      subText.textContent = "Ένα κλικ και ξεκινάμε ✨";
+      hint.style.display = "block";
+      row.innerHTML = "";
+      const b = document.createElement("button");
+      b.className = "btn btn-yes";
+      b.textContent = "Συνέχεια →";
+      b.onclick = ()=>goStep2();
+      row.appendChild(b);
+    }
+
+    function renderStep2(){
+      mainText.textContent = "Έψαξες εισιτήρια για Ρόδο;";
+      subText.textContent = "Διάλεξε προσεκτικά 😌";
+      hint.style.display = "none";
+      row.innerHTML = "";
+
+      const yes = document.createElement("button");
+      yes.className = "btn btn-yes";
+      yes.textContent = "Ναι";
+      yes.onclick = ()=>goStep3();
+
+      const no = document.createElement("button");
+      no.className = "btn";
+      no.textContent = "Όχι";
+      no.onclick = ()=>showWasted();
+
+      row.appendChild(yes);
+      row.appendChild(no);
+    }
+
+    function showWasted(){
+      wasted.classList.add("on");
+      stopAudio();
+    }
+
+    function goStep2(){ fadeTo(()=>{ step=2; renderStep2(); }); }
+    function goStep3(){
+      fadeTo(()=>{
+        step=3;
+        wrap.classList.add("hidden");
+        floatLayer.style.opacity = "0";
+        bg.style.opacity = "0";
+        scene3.classList.add("on");
+      });
+    }
+
+    // Step 3 branching
+    $("btnShip").addEventListener("click", ()=> startShipCutscene());
+    $("btnPlane").addEventListener("click", ()=> startPlaneCutscene());
+
+    function startShipCutscene(){
+      fadeTo(()=>{
+        scene3.classList.remove("on");
+        scene4Ship.classList.add("on");
+        contShip.classList.remove("show");
+        run24hClock(5000); // 5 seconds
+        setTimeout(()=>contShip.classList.add("show"), 5100);
+      });
+    }
+
+    function run24hClock(durationMs){
+      const start = performance.now();
+      function tick(now){
+        const t = Math.min(1, (now-start)/durationMs);
+        const mins = Math.floor(t * 24 * 60);
+        const hh = String(Math.floor(mins/60)).padStart(2,"0");
+        const mm = String(mins%60).padStart(2,"0");
+        clockTag.textContent = `⏱ ${hh}:${mm} / 24:00`;
+        if(t<1) requestAnimationFrame(tick);
+        else clockTag.textContent = "⏱ 24:00 / 24:00";
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function startPlaneCutscene(){
+      fadeTo(()=>{
+        scene3.classList.remove("on");
+        scene4Plane.classList.add("on");
+        contPlane.classList.remove("show");
+        setTimeout(()=>contPlane.classList.add("show"), 3900);
+      });
+    }
+
+    btnContShip.addEventListener("click", ()=>finishFrom("ship"));
+    btnContPlane.addEventListener("click", ()=>finishFrom("plane"));
+
+    function finishFrom(path){
+      fadeTo(async ()=>{
+        scene4Ship.classList.remove("on");
+        scene4Plane.classList.remove("on");
+        stopAudio();
+
+        if(path === "ship"){
+          endingShip.classList.add("on");
+          await tryPlay(audioHappy);
+          spawnFireworks(22);
+        }else{
+          endingPlane.classList.add("on");
+          await tryPlay(audioSad);
+        }
+      });
+    }
+
+    function spawnFireworks(n=18){
+      fireworks.innerHTML = "";
+      const colors = [
+        "rgba(255,255,255,0.95)",
+        "rgba(255,90,150,0.95)",
+        "rgba(120,220,255,0.95)",
+        "rgba(255,220,120,0.95)",
+      ];
+
+      for(let i=0;i<n;i++){
+        const x = Math.random()*100;
+        const y = Math.random()*60;
+
+        const core = document.createElement("div");
+        core.className = "fw";
+        core.style.left = x + "%";
+        core.style.top  = y + "%";
+        core.style.background = colors[Math.floor(Math.random()*colors.length)];
+        core.style.animationDelay = (Math.random()*0.7) + "s";
+        fireworks.appendChild(core);
+
+        const sparks = 10 + Math.floor(Math.random()*10);
+        for(let s=0;s<sparks;s++){
+          const sp = document.createElement("div");
+          sp.className = "spark";
+          sp.style.left = x + "%";
+          sp.style.top  = y + "%";
+          sp.style.background = colors[Math.floor(Math.random()*colors.length)];
+          const ang = Math.random()*Math.PI*2;
+          const dist = 40 + Math.random()*110;
+          sp.style.setProperty("--dx", (Math.cos(ang)*dist) + "px");
+          sp.style.setProperty("--dy", (Math.sin(ang)*dist) + "px");
+          sp.style.animationDelay = (Math.random()*0.7) + "s";
+          fireworks.appendChild(sp);
+        }
+      }
+      setTimeout(()=>{ if(endingShip.classList.contains("on")) spawnFireworks(18); }, 1600);
+    }
+
+    // Keyboard shortcuts for steps 1-2
+    window.addEventListener("keydown", (e)=>{
+      if(e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      if(step===1) goStep2();
+      else if(step===2) goStep3();
+    });
+
+    document.addEventListener("click", (e)=>{
+      if(step===1){
+        const t = e.target;
+        if(t && t.tagName === "BUTTON") return;
+        goStep2();
+      }
+    }, {passive:true});
+
+    renderStep1();
+  </script>
+</body>
+</html>
